@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graficación de Crecimiento Neonatal | INTERGROWTH-21st & FENTON 2013</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#eef2f7;color:#1e293b;min-height:100vh}
+
+/* HEADER */
+.header{background:linear-gradient(135deg,#0f2d52,#1a5c9e);color:#fff;padding:18px 28px;display:flex;align-items:center;gap:16px}
+.header-logo{font-size:36px}
+.header h1{font-size:22px;font-weight:800;letter-spacing:-0.3px}
+.header p{font-size:12px;opacity:.8;margin-top:2px}
+
+.main{max-width:1300px;margin:0 auto;padding:20px 16px}
+
+/* CARDS */
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 14px rgba(0,0,0,.07);padding:22px;margin-bottom:20px}
+.card-title{font-size:15px;font-weight:800;color:#0f2d52;margin-bottom:16px;padding-bottom:10px;border-bottom:2px solid #e8edf4;display:flex;align-items:center;gap:8px}
+
+/* FORM */
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group label{font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.5px}
+.form-group input,.form-group select{padding:10px 12px;border:2px solid #e2e8f0;border-radius:8px;font-size:14px;transition:border-color .2s;background:#fafbfc}
+.form-group input:focus,.form-group select:focus{outline:none;border-color:#1a5c9e;background:#fff}
+.input-hint{font-size:10px;color:#94a3b8;margin-top:2px}
+
+.btn-calc{background:linear-gradient(135deg,#1a5c9e,#0f2d52);color:#fff;border:none;padding:14px;border-radius:10px;font-size:15px;font-weight:800;cursor:pointer;width:100%;margin-top:14px;transition:transform .15s,opacity .15s;letter-spacing:.3px}
+.btn-calc:hover{transform:translateY(-1px);opacity:.93}
+.btn-calc:active{transform:translateY(0)}
+
+/* TOOL BADGE */
+.tool-banner{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.tool-badge{display:inline-flex;align-items:center;gap:6px;padding:7px 18px;border-radius:30px;font-size:14px;font-weight:800}
+.badge-fenton{background:#fef3c7;color:#92400e;border:2px solid #fcd34d}
+.badge-ig{background:#dbeafe;color:#1e3a8a;border:2px solid #93c5fd}
+.tool-desc{font-size:13px;color:#475569;line-height:1.5}
+
+/* CHARTS */
+.charts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:18px}
+.chart-card{background:#fff;border-radius:14px;box-shadow:0 2px 14px rgba(0,0,0,.07);padding:16px}
+.chart-title{font-size:14px;font-weight:800;color:#0f2d52;text-align:center;margin-bottom:12px}
+.chart-wrap{position:relative;height:290px}
+.legend-line{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;justify-content:center}
+.leg-item{display:flex;align-items:center;gap:4px;font-size:10px;color:#475569}
+.leg-swatch{width:20px;height:3px;border-radius:2px}
+.leg-dot{width:10px;height:10px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px #1d4ed8}
+
+/* RESULTS */
+.results-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.res-card{border-radius:12px;padding:16px;text-align:center;border:2px solid transparent}
+.res-param{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;color:#475569}
+.res-value{font-size:20px;font-weight:900;margin-bottom:4px}
+.res-perc{font-size:15px;font-weight:700}
+.res-z{font-size:11px;opacity:.65;margin-top:3px}
+.res-cat{font-size:12px;font-weight:800;margin-top:8px;padding:5px 10px;border-radius:20px;display:inline-block}
+
+.c-muyp{background:#fee2e2;border-color:#fca5a5}.c-muyp .res-value{color:#b91c1c}
+.c-peg{background:#ffedd5;border-color:#fdba74}.c-peg .res-value{color:#c2410c}
+.c-bajo{background:#fefce8;border-color:#fde047}.c-bajo .res-value{color:#a16207}
+.c-aeg{background:#dcfce7;border-color:#86efac}.c-aeg .res-value{color:#15803d}
+.c-alto{background:#fefce8;border-color:#fde047}.c-alto .res-value{color:#a16207}
+.c-geg{background:#ffedd5;border-color:#fdba74}.c-geg .res-value{color:#c2410c}
+.c-muyg{background:#fee2e2;border-color:#fca5a5}.c-muyg .res-value{color:#b91c1c}
+.c-none{background:#f8fafc;border-color:#e2e8f0}.c-none .res-value{color:#94a3b8}
+
+.cat-pill{display:inline-block;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800}
+.pill-muyp{background:#fca5a5;color:#7f1d1d}
+.pill-peg{background:#fdba74;color:#7c2d12}
+.pill-bajo{background:#fde047;color:#713f12}
+.pill-aeg{background:#86efac;color:#14532d}
+.pill-alto{background:#fde047;color:#713f12}
+.pill-geg{background:#fdba74;color:#7c2d12}
+.pill-muyg{background:#fca5a5;color:#7f1d1d}
+
+/* INTERPRETATION */
+.interp-box{background:linear-gradient(135deg,#f0f7ff,#e0edff);border:1px solid #bfdbfe;border-radius:12px;padding:18px}
+.interp-box h4{color:#1e3a8a;font-size:14px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:6px}
+.interp-row{display:flex;gap:10px;margin-bottom:10px;align-items:flex-start;padding:10px;background:rgba(255,255,255,.6);border-radius:8px}
+.interp-icon{font-size:18px;flex-shrink:0;margin-top:1px}
+.interp-txt{font-size:13px;line-height:1.6;color:#1e293b}
+.interp-txt strong{color:#0f2d52}
+
+/* GROWTH VELOCITY */
+.vel-table{width:100%;border-collapse:collapse;font-size:13px}
+.vel-table th{background:#0f2d52;color:#fff;padding:10px 14px;text-align:left;font-size:12px}
+.vel-table td{padding:9px 14px;border-bottom:1px solid #e8edf4;vertical-align:middle}
+.vel-table tr:nth-child(even) td{background:#f8fafc}
+.vel-table tr.hl td{background:#dbeafe;font-weight:700;color:#1e3a8a}
+.vel-table tr.hl td:first-child::after{content:' ★';color:#f59e0b}
+
+/* UTILITIES */
+.hidden{display:none!important}
+.section-note{font-size:12px;color:#64748b;margin-bottom:12px;line-height:1.5}
+.divider{height:1px;background:#e8edf4;margin:14px 0}
+
+/* RESPONSIVE */
+@media(max-width:760px){
+  .results-grid{grid-template-columns:1fr}
+  .charts-grid{grid-template-columns:1fr}
+  .header h1{font-size:17px}
+}
+
+/* PRINT */
+@media print{
+  .btn-calc{display:none}
+  .main{padding:0}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">🍼</div>
+  <div>
+    <h1>Graficación de Crecimiento Neonatal</h1>
+    <p>INTERGROWTH-21st (≥ 33 sem) &nbsp;|&nbsp; FENTON 2013 (22–32 sem) &nbsp;·&nbsp; Material de uso exclusivo para profesionales de la salud</p>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- ─── FORMULARIO ─── -->
+  <div class="card">
+    <div class="card-title">📋 Datos del Paciente al Nacimiento</div>
+    <div class="form-grid">
+      <div class="form-group" style="grid-column:span 2">
+        <label>Nombre del paciente</label>
+        <input type="text" id="nombre" placeholder="Apellidos, Nombre">
+      </div>
+      <div class="form-group">
+        <label>Fecha de nacimiento</label>
+        <input type="date" id="fechaNac">
+      </div>
+      <div class="form-group">
+        <label>Sexo</label>
+        <select id="sexo">
+          <option value="">-- Seleccionar --</option>
+          <option value="M">♂ Masculino</option>
+          <option value="F">♀ Femenino</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Edad Gestacional al nacer</label>
+        <input type="number" id="egSemanas" min="22" max="44" step="0.5" placeholder="ej. 30">
+        <span class="input-hint">En semanas (ej. 30, 30.5, 34)</span>
+      </div>
+      <div class="form-group">
+        <label>Peso al nacer</label>
+        <input type="number" id="peso" min="300" max="6000" step="1" placeholder="ej. 1850">
+        <span class="input-hint">En gramos (g)</span>
+      </div>
+      <div class="form-group">
+        <label>Talla / Longitud al nacer</label>
+        <input type="number" id="talla" min="20" max="60" step="0.1" placeholder="ej. 42.5">
+        <span class="input-hint">En centímetros (cm)</span>
+      </div>
+      <div class="form-group">
+        <label>Perímetro Cefálico</label>
+        <input type="number" id="pc" min="15" max="46" step="0.1" placeholder="ej. 29.0">
+        <span class="input-hint">En centímetros (cm)</span>
+      </div>
+    </div>
+    <button class="btn-calc" onclick="calcular()">📊 Graficar y Calcular Percentiles Automáticamente</button>
+  </div>
+
+  <!-- ─── HERRAMIENTA SELECCIONADA ─── -->
+  <div class="card hidden" id="secTool">
+    <div class="card-title">📌 Herramienta de Referencia</div>
+    <div class="tool-banner">
+      <div id="toolBadge"></div>
+      <div id="toolDesc" class="tool-desc"></div>
+    </div>
+  </div>
+
+  <!-- ─── GRÁFICAS ─── -->
+  <div id="secCharts" class="hidden">
+    <div style="font-size:13px;color:#475569;margin-bottom:10px;padding:0 4px">
+      🔵 El <strong>punto azul</strong> indica la ubicación exacta del paciente en cada parámetro. Las curvas representan las desviaciones estándar (-3 a +3 DE).
+    </div>
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-title">⚖️ Peso al Nacimiento (g)</div>
+        <div class="chart-wrap"><canvas id="cPeso"></canvas></div>
+        <div class="legend-line" id="legPeso"></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">📏 Talla / Longitud al Nacimiento (cm)</div>
+        <div class="chart-wrap"><canvas id="cTalla"></canvas></div>
+        <div class="legend-line" id="legTalla"></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">🧠 Perímetro Cefálico al Nacimiento (cm)</div>
+        <div class="chart-wrap"><canvas id="cPC"></canvas></div>
+        <div class="legend-line" id="legPC"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── RESULTADOS ─── -->
+  <div class="card hidden" id="secResults">
+    <div class="card-title">📊 Percentiles al Nacimiento</div>
+    <div class="results-grid">
+      <div class="res-card c-none" id="rPeso">
+        <div class="res-param">⚖️ Peso</div>
+        <div class="res-value" id="rPesoVal">—</div>
+        <div class="res-perc" id="rPesoPerc"></div>
+        <div class="res-z" id="rPesoZ"></div>
+        <div id="rPesoCat"></div>
+      </div>
+      <div class="res-card c-none" id="rTalla">
+        <div class="res-param">📏 Talla</div>
+        <div class="res-value" id="rTallaVal">—</div>
+        <div class="res-perc" id="rTallaPerc"></div>
+        <div class="res-z" id="rTallaZ"></div>
+        <div id="rTallaCat"></div>
+      </div>
+      <div class="res-card c-none" id="rPC">
+        <div class="res-param">🧠 Perímetro Cefálico</div>
+        <div class="res-value" id="rPCVal">—</div>
+        <div class="res-perc" id="rPCPerc"></div>
+        <div class="res-z" id="rPCZ"></div>
+        <div id="rPCCat"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── INTERPRETACIÓN ─── -->
+  <div class="card hidden" id="secInterp">
+    <div class="card-title">🩺 Interpretación Clínica</div>
+    <div class="interp-box" id="interpContent"></div>
+  </div>
+
+  <!-- ─── VELOCIDAD DE CRECIMIENTO ─── -->
+  <div class="card hidden" id="secVel">
+    <div class="card-title">📈 Velocidad de Crecimiento Esperada</div>
+    <p class="section-note">
+      Parámetros de crecimiento postnatal esperados según la edad gestacional. La fila ★ corresponde al rango de este paciente.
+      <br>Metas aplicables durante la hospitalización en UCIN/Cunero para aproximar la velocidad de crecimiento fetal intrauterino.
+    </p>
+    <table class="vel-table">
+      <thead>
+        <tr>
+          <th>Edad Gestacional</th>
+          <th>Ganancia de Peso</th>
+          <th>Incremento en Talla</th>
+          <th>Incremento del PC</th>
+          <th>Aporte Calórico Aprox.</th>
+        </tr>
+      </thead>
+      <tbody id="velBody"></tbody>
+    </table>
+    <p style="font-size:11px;color:#94a3b8;margin-top:8px">
+      * Valores de referencia basados en estándares ESPGHAN/AAP para nutrición neonatal. Los aportes calóricos son orientativos; ajustar según tolerancia y estado clínico.
+    </p>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+"use strict";
+// ═══════════════════════════════════════════════════════════════
+//  DATOS DE REFERENCIA
+//  Unidades: Peso en GRAMOS, Longitud y PC en cm
+// ═══════════════════════════════════════════════════════════════
+
+// ── FENTON 2013 – Masculino ──────────────────────────────────
+const FM = {
+  w:{
+    wk:[22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42],
+    mu:[505,580,665,762,876,1010,1170,1350,1555,1780,2020,2275,2530,2785,3030,3260,3460,3620,3730,3810,3880],
+    sd:[73, 84, 96, 110,127, 146, 169, 195, 225, 258, 292, 329, 366, 403, 438, 471, 500, 523, 539, 551, 561]
+  },
+  l:{
+    wk:[22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42],
+    mu:[27.0,28.7,30.4,32.0,33.6,35.2,36.8,38.3,39.8,41.2,42.6,43.9,45.1,46.2,47.2,48.1,48.9,49.6,50.3,50.8,51.3],
+    sd:[1.8, 1.9, 2.0, 2.1, 2.2, 2.3, 2.4, 2.4, 2.5, 2.5, 2.6, 2.6, 2.6, 2.7, 2.7, 2.7, 2.7, 2.7, 2.7, 2.7, 2.7]
+  },
+  h:{
+    wk:[22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42],
+    mu:[20.5,21.5,22.4,23.4,24.3,25.2,26.1,27.0,27.9,28.7,29.5,30.2,30.9,31.6,32.3,32.9,33.4,33.9,34.4,34.8,35.2],
+    sd:[1.3, 1.3, 1.4, 1.4, 1.5, 1.5, 1.6, 1.6, 1.7, 1.7, 1.8, 1.8, 1.8, 1.9, 1.9, 1.9, 1.9, 1.9, 1.9, 2.0, 2.0]
+  }
+};
+
+// ── FENTON 2013 – Femenino ───────────────────────────────────
+const FF = {
+  w:{
+    wk:[22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42],
+    mu:[490,562,643,737,847,977,1130,1305,1502,1720,1950,2195,2440,2685,2920,3140,3330,3480,3590,3670,3740],
+    sd:[71, 81, 93, 107,123, 141, 163, 189, 217, 249, 282, 317, 353, 388, 422, 454, 481, 503, 519, 531, 541]
+  },
+  l:{
+    wk:[22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42],
+    mu:[26.5,28.2,29.9,31.5,33.1,34.7,36.3,37.8,39.3,40.7,42.1,43.4,44.6,45.7,46.7,47.6,48.4,49.1,49.8,50.3,50.8],
+    sd:[1.8, 1.9, 2.0, 2.1, 2.2, 2.3, 2.4, 2.4, 2.5, 2.5, 2.6, 2.6, 2.6, 2.7, 2.7, 2.7, 2.7, 2.7, 2.7, 2.7, 2.7]
+  },
+  h:{
+    wk:[22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42],
+    mu:[20.0,21.0,22.0,22.9,23.9,24.8,25.7,26.5,27.4,28.2,29.0,29.7,30.4,31.1,31.8,32.4,32.9,33.4,33.9,34.3,34.7],
+    sd:[1.3, 1.3, 1.4, 1.4, 1.4, 1.5, 1.5, 1.6, 1.6, 1.7, 1.7, 1.8, 1.8, 1.8, 1.9, 1.9, 1.9, 1.9, 1.9, 2.0, 2.0]
+  }
+};
+
+// ── INTERGROWTH-21st – Masculino ─────────────────────────────
+const IM = {
+  w:{
+    wk:[27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42],
+    mu:[880,1040,1220,1440,1680,1950,2170,2410,2670,2930,3180,3400,3590,3730,3830,3910],
+    sd:[130, 150, 180, 210, 240, 280, 300, 330, 370, 400, 430, 460, 480, 490, 500, 520]
+  },
+  l:{
+    wk:[27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42],
+    mu:[35.0,36.7,38.3,39.9,41.5,43.0,44.4,45.8,47.1,48.4,49.5,50.5,51.4,52.2,52.9,53.5],
+    sd:[2.2, 2.3, 2.3, 2.4, 2.4, 2.5, 2.5, 2.6, 2.6, 2.6, 2.7, 2.7, 2.7, 2.8, 2.8, 2.8]
+  },
+  h:{
+    wk:[27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42],
+    mu:[25.4,26.3,27.2,28.1,29.0,29.8,30.6,31.4,32.1,32.8,33.5,34.1,34.6,35.1,35.5,35.9],
+    sd:[1.5, 1.6, 1.6, 1.7, 1.7, 1.7, 1.8, 1.8, 1.8, 1.8, 1.9, 1.9, 1.9, 1.9, 1.9, 1.9]
+  }
+};
+
+// ── INTERGROWTH-21st – Femenino ──────────────────────────────
+const IF2 = {
+  w:{
+    wk:[27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42],
+    mu:[840,1000,1170,1380,1610,1860,2070,2300,2540,2790,3030,3240,3420,3550,3660,3740],
+    sd:[120, 140, 170, 200, 230, 270, 290, 320, 350, 380, 410, 440, 460, 470, 480, 490]
+  },
+  l:{
+    wk:[27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42],
+    mu:[34.5,36.2,37.8,39.4,41.0,42.5,43.9,45.3,46.6,47.8,48.9,49.9,50.8,51.6,52.3,52.9],
+    sd:[2.2, 2.3, 2.3, 2.4, 2.4, 2.5, 2.5, 2.6, 2.6, 2.6, 2.6, 2.7, 2.7, 2.7, 2.7, 2.8]
+  },
+  h:{
+    wk:[27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42],
+    mu:[25.0,25.9,26.8,27.7,28.5,29.3,30.1,30.8,31.5,32.2,32.9,33.4,33.9,34.4,34.8,35.2],
+    sd:[1.5, 1.5, 1.6, 1.6, 1.7, 1.7, 1.7, 1.8, 1.8, 1.8, 1.8, 1.9, 1.9, 1.9, 1.9, 1.9]
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════
+//  FUNCIONES ESTADÍSTICAS
+// ═══════════════════════════════════════════════════════════════
+
+// Normal CDF  (Horner's method, error < 1.5e-7)
+function Phi(z){
+  const a=[0.254829592,-0.284496736,1.421413741,-1.453152027,1.061405429],p=0.3275911;
+  const s=z<0?-1:1, x=Math.abs(z)/Math.SQRT2;
+  const t=1/(1+p*x);
+  const y=1-((((a[4]*t+a[3])*t+a[2])*t+a[1])*t+a[0])*t*Math.exp(-x*x);
+  return 0.5*(1+s*y);
+}
+
+function lerp(xs,ys,x){
+  if(x<=xs[0])return ys[0];
+  if(x>=xs[xs.length-1])return ys[ys.length-1];
+  for(let i=0;i<xs.length-1;i++){
+    if(x>=xs[i]&&x<=xs[i+1]){
+      const t=(x-xs[i])/(xs[i+1]-xs[i]);
+      return ys[i]+t*(ys[i+1]-ys[i]);
+    }
+  }
+  return ys[ys.length-1];
+}
+
+function getRef(ref,key,week){
+  return {mu:lerp(ref[key].wk,ref[key].mu,week), sd:lerp(ref[key].wk,ref[key].sd,week)};
+}
+
+function zScore(val,mu,sd){return (val-mu)/sd;}
+function toPerc(z){return Phi(z)*100;}
+
+// ═══════════════════════════════════════════════════════════════
+//  CLASIFICACIONES
+// ═══════════════════════════════════════════════════════════════
+function classifyAntro(z,type){
+  const pz=parseFloat(z);
+  if(type==='hc'){
+    if(pz<-2) return{lbl:'Microcefalia (< P2.3)',cls:'c-muyp',pill:'pill-muyp',emoji:'🔴'};
+    if(pz<-1) return{lbl:'PC bajo-limítrofe',cls:'c-bajo',pill:'pill-bajo',emoji:'🟡'};
+    if(pz<=1)  return{lbl:'PC adecuado para EG',cls:'c-aeg',pill:'pill-aeg',emoji:'🟢'};
+    if(pz<=2)  return{lbl:'PC alto-limítrofe',cls:'c-alto',pill:'pill-alto',emoji:'🟡'};
+    return{lbl:'Macrocefalia (> P97.7)',cls:'c-muyg',pill:'pill-muyg',emoji:'🔴'};
+  }
+  if(pz<-3) return{lbl:'Muy PEG (< P0.1)',cls:'c-muyp',pill:'pill-muyp',emoji:'🔴'};
+  if(pz<-2) return{lbl:'PEG – Pequeño para EG',cls:'c-peg',pill:'pill-peg',emoji:'🟠'};
+  if(pz<-1) return{lbl:'AEG – rango bajo',cls:'c-bajo',pill:'pill-bajo',emoji:'🟡'};
+  if(pz<=1)  return{lbl:'AEG – Adecuado para EG',cls:'c-aeg',pill:'pill-aeg',emoji:'🟢'};
+  if(pz<=2)  return{lbl:'AEG – rango alto',cls:'c-alto',pill:'pill-alto',emoji:'🟡'};
+  if(pz<=3)  return{lbl:'GEG – Grande para EG',cls:'c-geg',pill:'pill-geg',emoji:'🟠'};
+  return{lbl:'Muy GEG (> P99.9)',cls:'c-muyg',pill:'pill-muyg',emoji:'🔴'};
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  GRÁFICAS (Chart.js)
+// ═══════════════════════════════════════════════════════════════
+const CHART_INSTS = {cPeso:null,cTalla:null,cPC:null};
+
+const SD_LINES=[
+  {m:-3,lbl:'-3 DE (P0.1)', col:'rgba(185,28,28,.75)',  w:1.2},
+  {m:-2,lbl:'-2 DE (P2.3)', col:'rgba(234,88,12,.75)',  w:1.5},
+  {m:-1,lbl:'-1 DE (P16)',  col:'rgba(202,138,4,.65)',  w:1.2},
+  {m: 0,lbl:'Mediana (P50)',col:'rgba(21,128,61,.9)',   w:2.5},
+  {m: 1,lbl:'+1 DE (P84)',  col:'rgba(202,138,4,.65)',  w:1.2},
+  {m: 2,lbl:'+2 DE (P97.7)',col:'rgba(234,88,12,.75)',  w:1.5},
+  {m: 3,lbl:'+3 DE (P99.9)',col:'rgba(185,28,28,.75)',  w:1.2}
+];
+
+function buildDatasets(ref,key,patVal,eg){
+  const sets=SD_LINES.map(sl=>({
+    label:sl.lbl,
+    data:ref[key].wk.map((wk,i)=>({x:wk,y:ref[key].mu[i]+sl.m*ref[key].sd[i]})),
+    borderColor:sl.col, borderWidth:sl.w, fill:false,
+    pointRadius:0, tension:0.35, showLine:true
+  }));
+  if(patVal!=null&&!isNaN(patVal)){
+    sets.push({
+      label:'▶ Paciente',
+      data:[{x:eg,y:patVal}],
+      type:'scatter',
+      backgroundColor:'#1d4ed8',
+      borderColor:'#fff', borderWidth:2.5,
+      pointRadius:11, pointHoverRadius:13,
+      pointStyle:'circle', showLine:false, order:-1
+    });
+  }
+  return sets;
+}
+
+function renderChart(id,ref,key,patVal,eg,yLabel){
+  const canvas=document.getElementById(id);
+  if(CHART_INSTS[id]){CHART_INSTS[id].destroy();CHART_INSTS[id]=null;}
+  const xMin=ref[key].wk[0], xMax=ref[key].wk[ref[key].wk.length-1];
+  CHART_INSTS[id]=new Chart(canvas,{
+    type:'line',
+    data:{datasets:buildDatasets(ref,key,patVal,eg)},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      animation:{duration:500},
+      scales:{
+        x:{type:'linear',min:xMin,max:xMax,
+          title:{display:true,text:'Edad Gestacional (semanas)',font:{size:10,weight:'600'}},
+          ticks:{stepSize:2,font:{size:9}}, grid:{color:'rgba(0,0,0,.06)'}},
+        y:{title:{display:true,text:yLabel,font:{size:10,weight:'600'}},
+          ticks:{font:{size:9}}, grid:{color:'rgba(0,0,0,.06)'}}
+      },
+      plugins:{
+        legend:{
+          display:false
+        },
+        tooltip:{
+          callbacks:{
+            label:ctx=>`${ctx.dataset.label}: ${Number(ctx.raw.y).toFixed(1)} ${yLabel.split('(')[1]?.replace(')','')??''}`
+          }
+        }
+      }
+    }
+  });
+  // Build custom legend
+  const legEl=document.getElementById('leg'+id.replace('c',''));
+  if(legEl){
+    legEl.innerHTML=SD_LINES.map(sl=>`
+      <div class="leg-item">
+        <div class="leg-swatch" style="background:${sl.col}"></div>
+        <span>${sl.lbl}</span>
+      </div>`).join('')+
+      (patVal!=null&&!isNaN(patVal)?`<div class="leg-item"><div class="leg-dot" style="background:#1d4ed8;width:10px;height:10px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px #1d4ed8"></div><span>▶ Paciente</span></div>`:'');
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  UPDATE RESULT CARDS
+// ═══════════════════════════════════════════════════════════════
+function updateCard(prefix,rawVal,unit,result){
+  const card=document.getElementById('r'+prefix);
+  const valEl=document.getElementById('r'+prefix+'Val');
+  const percEl=document.getElementById('r'+prefix+'Perc');
+  const zEl=document.getElementById('r'+prefix+'Z');
+  const catEl=document.getElementById('r'+prefix+'Cat');
+  if(!result){
+    card.className='res-card c-none';
+    valEl.textContent='—'; percEl.textContent='Sin dato'; zEl.textContent=''; catEl.innerHTML='';
+    return;
+  }
+  card.className='res-card '+result.cls.cls;
+  valEl.textContent=rawVal+' '+unit;
+  percEl.textContent='Percentil '+parseFloat(result.perc).toFixed(1);
+  zEl.textContent='Puntuación Z (DE): '+result.z;
+  catEl.innerHTML=`<span class="cat-pill ${result.cls.pill}">${result.cls.emoji} ${result.cls.lbl}</span>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  INTERPRETACIÓN CLÍNICA
+// ═══════════════════════════════════════════════════════════════
+function mkRow(icon,title,html){
+  return`<div class="interp-row"><div class="interp-icon">${icon}</div><div class="interp-txt"><strong>${title}</strong>&nbsp;${html}</div></div>`;
+}
+
+function interpPeso(v,z,p){
+  const pz=parseFloat(z);
+  if(pz<-3) return`El peso de <strong>${v} g</strong> (P${p}) se clasifica como <strong>Muy PEG (&lt; P0.1)</strong>. Restricción de crecimiento intrauterino severo probable. Solicitar Doppler retrospectivo, TORCH, cariotipo si no se realizó. Soporte nutricional agresivo: NP total desde las primeras horas + mínimos enterales según tolerancia. Vigilar: hipoglucemia, hipotermia, policitemia.`;
+  if(pz<-2) return`El peso de <strong>${v} g</strong> (P${p}) se clasifica como <strong>PEG – Pequeño para EG</strong>. Investigar etiología de RCIU (insuficiencia placentaria, infección, anomalía). Iniciar NP y nutrición enteral temprana con leche materna. Meta: ~15 g/kg/día de ganancia ponderal.`;
+  if(pz<-1) return`El peso de <strong>${v} g</strong> (P${p}) está en <strong>rango normal bajo (AEG)</strong>. Vigilar ganancia ponderal y optimizar soporte nutricional enteral.`;
+  if(pz<=1)  return`El peso de <strong>${v} g</strong> (P${p}) es <strong>Adecuado para la EG (AEG), rango óptimo</strong>. Crecimiento ponderal normal al nacimiento. Mantener soporte nutricional según protocolo de prematuridad.`;
+  if(pz<=2)  return`El peso de <strong>${v} g</strong> (P${p}) está en <strong>rango normal alto (AEG)</strong>. Vigilar hipoglucemia en las primeras 6-12 h de vida.`;
+  if(pz<=3)  return`El peso de <strong>${v} g</strong> (P${p}) se clasifica como <strong>GEG – Grande para EG</strong>. Descartar hijo de madre diabética. Alto riesgo de hipoglucemia neonatal (glucosa capilar cada 2-3 h las primeras 12 h). Vigilar traumatismo obstétrico.`;
+  return`El peso de <strong>${v} g</strong> (P${p}) es <strong>Muy GEG (&gt; P99.9)</strong>. Macrosomía severa. Evaluación urgente (diabetes materna, Beckwith-Wiedemann, displasia esquelética). Riesgo muy alto de hipoglucemia e hiperbilirrubinemia.`;
+}
+
+function interpTalla(v,z,p){
+  const pz=parseFloat(z);
+  if(pz<-2) return`Talla de <strong>${v} cm</strong> (P${p}) <strong>por debajo del P2.3 (PEG talla)</strong>. Indica restricción del crecimiento lineal – RCIU crónico probable. Seguimiento con nutriólogo y endocrinología pediátrica. Considerar curva de velocidad de crecimiento en seguimiento ambulatorio.`;
+  if(pz<-1) return`Talla de <strong>${v} cm</strong> (P${p}) en <strong>rango bajo-normal</strong>. Vigilar velocidad de crecimiento en hospitalización.`;
+  if(pz<=1)  return`Talla de <strong>${v} cm</strong> (P${p}): <strong>Adecuada para la EG</strong>. Crecimiento lineal dentro de parámetros normales.`;
+  if(pz<=2)  return`Talla de <strong>${v} cm</strong> (P${p}) en <strong>rango alto-normal</strong>. No requiere acción específica.`;
+  return`Talla de <strong>${v} cm</strong> (P${p}) <strong>por encima del P97.7 (GEG talla)</strong>. Crecimiento lineal superior al esperado para la EG.`;
+}
+
+function interpPC(v,z,p){
+  const pz=parseFloat(z);
+  if(pz<-2) return`PC de <strong>${v} cm</strong> (P${p}): <strong>MICROCEFALIA (&lt; P2.3)</strong>. Evaluación neurológica urgente: ultrasonido cerebral transfontanelar, serología TORCH (CMV, toxoplasma, rubéola, sífilis, herpes), consulta a neurología pediátrica. Alta asociación con compromiso del neurodesarrollo a largo plazo.`;
+  if(pz<-1) return`PC de <strong>${v} cm</strong> (P${p}) <strong>limítrofe bajo</strong>. Seguimiento de la velocidad de crecimiento del PC (meta: ~0.5-1 cm/semana según EG). USG cerebral transfontanelar de rutina según protocolo.`;
+  if(pz<=1)  return`PC de <strong>${v} cm</strong> (P${p}): <strong>Adecuado para la EG</strong>. Crecimiento craneal normal. USG cerebral de rutina según edad gestacional.`;
+  if(pz<=2)  return`PC de <strong>${v} cm</strong> (P${p}) en <strong>rango alto-normal</strong>. No requiere acción específica.`;
+  return`PC de <strong>${v} cm</strong> (P${p}): <strong>MACROCEFALIA (&gt; P97.7)</strong>. Ultrasonido cerebral transfontanelar urgente para descartar hidrocefalia comunicante o no comunicante, megalencefalia u otras causas estructurales.`;
+}
+
+function contextoEG(eg){
+  if(eg<25) return`<strong>Prematuro extremo (< 25 semanas):</strong> al límite de viabilidad. Requiere UCIN nivel III, surfactante, VMA/VAFO, acceso central. Riesgo máximo de HIV, ECN, DBP, ROP. Discusión con familia sobre pronóstico y metas de tratamiento.`;
+  if(eg<28) return`<strong>Prematuro extremo (25-27 semanas):</strong> alta morbimortalidad. UCIN nivel III, surfactante precoz, nutrición parenteral total, estimulación mínima. Vigilar HIV (USG semanal), ECN, DBP, ROP y sepsis.`;
+  if(eg<32) return`<strong>Gran prematuro (28-31 semanas):</strong> UCIN. Surfactante exógeno según necesidad. NP + inicio de mínimos enterales con leche materna en primeras 24 h. Fototerapia profiláctica/terapéutica. Riesgo importante de DBP, ECN y sepsis tardía.`;
+  if(eg<34) return`<strong>Prematuro moderado (32-33 semanas):</strong> soporte respiratorio probable (CPAP/CNAF). Inicio temprano de alimentación enteral con leche materna. Vigilar termorregulación e hipoglucemia.`;
+  if(eg<37) return`<strong>Prematuro tardío (34-36 semanas):</strong> mayor madurez pero aún con riesgo significativo de hipoglucemia, ictericia y dificultad alimentaria. Monitoreo estrecho primeras 48-72 h. Lactancia materna con suplemento si es necesario.`;
+  return`<strong>Recién nacido de término (≥ 37 semanas):</strong> valoración estándar de bienestar neonatal.`;
+}
+
+function buildInterp(nombre,eg,sexo,peso,talla,pc,rPeso,rTalla,rPC,tool){
+  const nom=nombre?`<strong>${nombre}</strong>`:'El paciente';
+  const sex=sexo==='M'?'masculino':'femenino';
+  let h=`<h4>🔍 Análisis de los Hallazgos</h4>`;
+  h+=mkRow('📌','Identificación:',
+    `${nom} es un recién nacido de sexo <strong>${sex}</strong>, <strong>${eg} semanas</strong> de EG. Curva de referencia utilizada: <strong>${tool}</strong>.`);
+
+  if(rPeso&&peso) h+=mkRow('⚖️','Peso:',interpPeso(peso,rPeso.z,parseFloat(rPeso.perc).toFixed(1)));
+  if(rTalla&&talla) h+=mkRow('📏','Talla:',interpTalla(talla,rTalla.z,parseFloat(rTalla.perc).toFixed(1)));
+  if(rPC&&pc) h+=mkRow('🧠','Perímetro cefálico:',interpPC(pc,rPC.z,parseFloat(rPC.perc).toFixed(1)));
+
+  h+=`<div class="divider"></div>`;
+  h+=mkRow('🏥','Contexto por edad gestacional:',contextoEG(eg));
+  h+=mkRow('⚠️','Siempre monitorizar:',
+    `Glucosa capilar en las primeras 6-12 h. Temperatura axilar cada 1-3 h. Saturación de oxígeno continua. Peso diario y talla/PC semanal durante hospitalización. <em>La trayectoria de la curva es tan importante como el valor puntual.</em>`);
+
+  return h;
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  VELOCIDAD DE CRECIMIENTO ESPERADA
+// ═══════════════════════════════════════════════════════════════
+function renderVelocidad(eg){
+  const rows=[
+    {rng:'22–27 semanas',lo:22,hi:27.9, peso:'15–20 g/kg/día', tal:'0.9–1.2 cm/sem', pc:'0.7–1.0 cm/sem', kcal:'100–130 kcal/kg/día'},
+    {rng:'28–31 semanas',lo:28,hi:31.9, peso:'14–17 g/kg/día', tal:'0.8–1.1 cm/sem', pc:'0.6–0.9 cm/sem', kcal:'110–130 kcal/kg/día'},
+    {rng:'32–33 semanas',lo:32,hi:33.9, peso:'13–16 g/kg/día', tal:'0.7–1.0 cm/sem', pc:'0.5–0.8 cm/sem', kcal:'110–130 kcal/kg/día'},
+    {rng:'34–36 semanas',lo:34,hi:36.9, peso:'12–15 g/kg/día', tal:'0.6–1.0 cm/sem', pc:'0.4–0.7 cm/sem', kcal:'110–130 kcal/kg/día'},
+    {rng:'37–42 semanas',lo:37,hi:42.9, peso:'20–35 g/día',    tal:'0.5–0.8 cm/sem', pc:'0.3–0.5 cm/sem', kcal:'100–120 kcal/kg/día'},
+  ];
+  const b=document.getElementById('velBody');
+  b.innerHTML=rows.map(r=>{
+    const hl=eg>=r.lo&&eg<=r.hi;
+    return`<tr class="${hl?'hl':''}">
+      <td>${r.rng}</td><td>${r.peso}</td><td>${r.tal}</td><td>${r.pc}</td><td>${r.kcal}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  FUNCIÓN PRINCIPAL
+// ═══════════════════════════════════════════════════════════════
+function calcular(){
+  const nombre=document.getElementById('nombre').value.trim();
+  const sexo=document.getElementById('sexo').value;
+  const egStr=document.getElementById('egSemanas').value;
+  const pesoStr=document.getElementById('peso').value;
+  const tallaStr=document.getElementById('talla').value;
+  const pcStr=document.getElementById('pc').value;
+
+  if(!sexo||!egStr){alert('Por favor seleccione el sexo e ingrese la edad gestacional.');return;}
+
+  const eg=parseFloat(egStr);
+  const peso=pesoStr?parseFloat(pesoStr):null;
+  const talla=tallaStr?parseFloat(tallaStr):null;
+  const pc=pcStr?parseFloat(pcStr):null;
+
+  if(isNaN(eg)||eg<22||eg>44){alert('Edad gestacional fuera de rango (22-44 semanas).');return;}
+
+  // Selección de herramienta
+  const useFenton=eg<33;
+  const ref=useFenton?(sexo==='M'?FM:FF):(sexo==='M'?IM:IF2);
+  const tool=useFenton?'FENTON 2013':'INTERGROWTH-21st';
+
+  // Badge
+  document.getElementById('secTool').classList.remove('hidden');
+  document.getElementById('toolBadge').innerHTML=
+    `<span class="tool-badge ${useFenton?'badge-fenton':'badge-ig'}">${useFenton?'🟡':'🔵'} ${tool}</span>`;
+  document.getElementById('toolDesc').textContent=
+    `Herramienta seleccionada automáticamente para ${eg} semanas de EG (${sexo==='M'?'Masculino':'Femenino'}).`
+    +(useFenton?' FENTON 2013 se utiliza para prematuros nacidos entre 22 y 32 semanas.'
+               :' INTERGROWTH-21st se utiliza para prematuros o RN de término nacidos a las 33 semanas o más.');
+
+  // Calcular z-scores y percentiles
+  let rPeso=null,rTalla=null,rPC=null;
+  if(peso!==null&&!isNaN(peso)){
+    const {mu,sd}=getRef(ref,'w',eg);
+    const z=zScore(peso,mu,sd);
+    rPeso={z:z.toFixed(2),perc:(toPerc(z)).toFixed(1),cls:classifyAntro(z.toFixed(2),'w')};
+  }
+  if(talla!==null&&!isNaN(talla)){
+    const {mu,sd}=getRef(ref,'l',eg);
+    const z=zScore(talla,mu,sd);
+    rTalla={z:z.toFixed(2),perc:(toPerc(z)).toFixed(1),cls:classifyAntro(z.toFixed(2),'l')};
+  }
+  if(pc!==null&&!isNaN(pc)){
+    const {mu,sd}=getRef(ref,'h',eg);
+    const z=zScore(pc,mu,sd);
+    rPC={z:z.toFixed(2),perc:(toPerc(z)).toFixed(1),cls:classifyAntro(z.toFixed(2),'hc')};
+  }
+
+  // Gráficas
+  document.getElementById('secCharts').classList.remove('hidden');
+  renderChart('cPeso', ref,'w', peso, eg, 'Peso (g)');
+  renderChart('cTalla',ref,'l', talla,eg, 'Talla (cm)');
+  renderChart('cPC',   ref,'h', pc,   eg, 'PC (cm)');
+
+  // Resultados
+  document.getElementById('secResults').classList.remove('hidden');
+  updateCard('Peso', peso?peso+' g':null, 'g', rPeso);
+  updateCard('Talla',talla?talla+' cm':null,'cm',rTalla);
+  updateCard('PC',   pc?pc+' cm':null,   'cm',rPC);
+
+  // Interpretación
+  document.getElementById('secInterp').classList.remove('hidden');
+  document.getElementById('interpContent').innerHTML=
+    buildInterp(nombre,eg,sexo,peso,talla,pc,rPeso,rTalla,rPC,tool);
+
+  // Velocidad de crecimiento
+  document.getElementById('secVel').classList.remove('hidden');
+  renderVelocidad(eg);
+
+  // Scroll suave hacia resultados
+  setTimeout(()=>document.getElementById('secTool').scrollIntoView({behavior:'smooth'}),100);
+}
+
+// Permitir Enter para calcular desde los inputs
+document.addEventListener('keydown',e=>{if(e.key==='Enter')calcular();});
+</script>
+</body>
+</html>
